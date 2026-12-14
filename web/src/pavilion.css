@@ -1,0 +1,88 @@
+.pavilion-page { color:var(--model-ink); }
+.pavilion-page .page-head { padding-bottom:17px; }
+.pavilion-page .eyebrow { color:var(--model-cool); }
+.pavilion-page .eyebrow>span { background:var(--model-accent); }
+.pavilion-page .head-cta .primary { background:var(--model-ink); }
+.pavilion-page .head-cta .primary svg:last-child { color:#c8d6dd; }
+.studio-index { display:flex; flex-wrap:wrap; gap:0; border-block:1px solid #d5dddc; padding:11px 0; }
+.studio-index>span { display:flex; align-items:center; gap:7px; color:#4b6067; padding:0 20px; font-size:12px; }
+.studio-index>span:first-child { padding-left:0; }
+.studio-index>span+span { border-left:1px solid #ccd7d7; }
+.studio-index svg { width:15px; height:15px; color:var(--model-cool); stroke-width:1.75; }
+.studio-index b { font:500 14px var(--mono); color:var(--model-ink); }
+.pavilion-page .office-grid { margin-top:11px; grid-template-columns:minmax(0,1fr) clamp(238px,19%,304px); }
+.pavilion-page .floor { padding-right:19px; }
+.pavilion-page .team-wrap { padding-left:18px; }
+.pavilion-page .team-list { border-top:1px solid var(--line); }
+.pavilion-page .member { min-height:48px; }
+.pavilion-page .portrait .hair { background:var(--hair); }
+.station-notes { display:grid; grid-template-columns:64px minmax(0,1fr); gap:8px; padding:12px 0; margin:0; border-bottom:1px solid var(--line); font-size:12px; line-height:1.5; }
+.station-notes dt { color:var(--muted); }
+.station-notes dd { color:var(--model-ink); }
+.pavilion-scene { --draft-grid:#36576410; height:auto; aspect-ratio:2.02; min-height:390px; max-height:680px; background-color:#eaf0ef; background-image:linear-gradient(var(--draft-grid) 1px,transparent 1px),linear-gradient(90deg,var(--draft-grid) 1px,transparent 1px); background-size:24px 24px; border-block:1px solid #c9d4d4; }
+.pavilion-scene canvas { cursor:grab; touch-action:pan-y; }
+.pavilion-scene .pavilion-engine { opacity:0; }
+.pavilion-drawing { display:block; position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+.pavilion-scene canvas:active { cursor:grabbing!important; }
+.pavilion-scene::before,.pavilion-scene::after { border-color:#8ba3a5; }
+.pavilion-scene .drawing-id { left:17px; top:14px; gap:9px; color:#3e5b65; }
+.plate-number { padding:2px 6px; border:1px solid #aebfc2; color:#304c56; background:#edf3f1; }
+.pavilion-scene .scene-compass { top:11px; right:14px; color:#3c5962; }
+.pavilion-scene .desk-pin { border-color:#657d80; background:#fafcf9; color:#2d454c; min-width:21px; height:19px; padding:0 3px; border-radius:3px; font-size:10px; }
+.pavilion-scene .desk-pin:after { height:5px; background:#52696f; }
+.pavilion-scene .desk-pin.chosen,.pavilion-scene .desk-pin:hover { background:var(--model-ink); color:#fff; }
+.pavilion-scene .desk-pin.working { outline:2px solid #49885a; }
+.pavilion-scene .meeting-pin { display:grid; place-items:center; width:24px; height:21px; background:var(--model-accent); border-color:#845b24; color:#302617; }
+.pavilion-scene .camera-readout { bottom:16px; left:15px; gap:6px; color:#42575d; }
+.scale-bar { height:5px; min-width:5px; border:solid currentColor; border-width:0 1px 2px; }
+.pavilion-scene .camera-tools { right:15px; bottom:11px; border-color:#b4c6c8; background:#f7faf9; }
+.pavilion-scene .camera-tools button[aria-pressed=true] { color:#225b73; background:#deeaed; }
+.zone-strip { display:flex; align-items:center; flex-wrap:wrap; gap:4px 10px; padding:10px 0; min-height:45px; }
+.zone-strip>svg { flex:none; margin-right:4px; color:#6b8082; }
+.zone-strip button,.meeting-link { display:inline-flex; align-items:center; justify-content:flex-start; gap:7px; font-size:11px; color:#4c6168; border-bottom:2px solid transparent; padding:5px 3px; }
+.zone-strip button[aria-pressed=true] { border-color:var(--model-cool); color:var(--model-ink); font-weight:700; }
+.zone-strip i { display:block; width:9px; height:9px; border:1px solid #10263026; }
+.meeting-link { font-size:13px; font-weight:600; padding:12px 5px; }
+.pm-citation { border-top:1px solid var(--line); padding:9px 0; font-size:13px; overflow-wrap:anywhere; }
+.pm-citation>a { display:inline-flex; align-items:baseline; gap:7px; text-decoration:none; }
+.pm-citation>a:hover { text-decoration:underline; }
+.pm-citation>a svg { flex:none; align-self:flex-start; margin-top:2px; }
+.pm-citation small { display:block; font-size:11px; color:var(--muted); line-height:1.55; }
+.pm-citation details { margin-top:4px; }
+.pm-citation details summary { display:list-item; padding:2px 0; cursor:pointer; font-size:12px; color:var(--muted); font-weight:500; }
+.pm-citation blockquote { margin:5px 0; padding:3px 10px; border-left:2px solid #becdc3; color:var(--ink); line-height:1.5; }
+.decision .empty-inline button { margin-top:12px; }
+@media(max-width:1050px) and (min-width:781px) {
+  .pavilion-page .office-grid { grid-template-columns:minmax(0,1fr) 216px; }
+  .pavilion-page .floor { padding-right:12px; }
+  .pavilion-page .team-wrap { padding-left:12px; }
+  .zone-strip { gap:3px 6px; }
+}
+@media(max-width:780px) {
+  .pavilion-page .office-grid { grid-template-columns:minmax(0,1fr); margin-top:5px; }
+  .pavilion-page .floor,.pavilion-page .team-wrap { padding:0; }
+  .pavilion-page .page-head { flex-wrap:wrap; row-gap:10px; padding-bottom:14px; }
+  .pavilion-page h1 { font-size:30px; }
+  .studio-index>span { padding:0 11px; gap:5px; font-size:11px; }
+  .studio-index b { font-size:12px; }
+  .pavilion-scene { height:clamp(302px,63vw,435px); aspect-ratio:auto; min-height:0; max-height:none; background-size:18px 18px; }
+  .pavilion-scene .desk-pin { min-width:18px; height:16px; font-size:9px; }
+  .pavilion-scene .meeting-pin { height:18px; width:20px; }
+  .pavilion-scene .camera-tools { right:10px; }
+  .pavilion-scene .camera-readout { left:10px; }
+  .zone-strip { padding:6px 0; gap:1px 9px; }
+  .zone-strip>svg { display:none; }
+  .pavilion-page .member { min-height:45px; }
+}
+@media(max-width:430px) {
+  .pavilion-page h1 { font-size:27px; }
+  .pavilion-page .page-head { column-gap:8px; }
+  .pavilion-page .head-cta .primary svg:last-child { display:none; }
+  .studio-index { justify-content:space-between; }
+  .studio-index>span { padding:0 5px; }
+  .studio-index svg { width:12px; height:12px; }
+  .zone-strip { display:grid; grid-template-columns:1fr 1fr; }
+  .zone-strip button { width:max-content; max-width:100%; min-height:26px; }
+  .pavilion-scene .camera-tools button { width:23px; }
+  .pavilion-scene .camera-tools span { width:27px; }
+}

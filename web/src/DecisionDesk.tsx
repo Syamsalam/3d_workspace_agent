@@ -1,0 +1,61 @@
+import { createContext, useContext, useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { ArrowRight, Check, ChevronDown, CircleAlert, ExternalLink, FileDiff, FileSearch, GitPullRequest, Inbox, LoaderCircle, LockKeyhole, Radar, RotateCcw, Square, X } from 'lucide-react';
+import { roles, stageRole, type Candidate, type Evidence, type Run } from '../../shared/office.ts';
+
+export const statusLabel: Record<Run['status'],string> = { running:'Berjalan', decision:'Perlu keputusan',closed:'Selesai',blocked:'Terblokir',cancelled:'Dihentikan',review:'Perlu review',published:'PR tersedia' };
+export type Act = (path: string, data: object) => Promise<boolean>;
+export const ActionError = createContext('');
+export function Modal({ title, code, close, children }: { title: string; code: string; close:()=>void; children:ReactNode }) {
+  const ref=useRef<HTMLDialogElement>(null); const heading=useId(); const error=useContext(ActionError);
+  useEffect(()=>{const dialog=ref.current!;dialog.showModal();return()=>dialog.close();},[]);
+  return <dialog ref={ref} aria-labelledby={heading} className="dialog" onCancel={event=>{event.preventDefault();close();}} onClick={event=>{if(event.target===event.currentTarget)close();}}><section><div className="dialog-top"><span className="kicker">{code}</span><button aria-label="Tutup dialog" title="Tutup" className="icon-btn" onClick={close}><X size={18}/></button></div><h2 id={heading}>{title}</h2>{error&&<div className="notice warn" role="alert">{error}</div>}{children}</section></dialog>;
+}
+export function ResearchForm({ close, act, done, busy, deepenId }: {close:()=>void;act:Act;done:()=>void;busy:boolean;deepenId?:string}) {
+  return <Modal title={deepenId?'Perdalam pencarian':'Mulai riset pasar'} code="BRIEF / PRODUCT MANAGER" close={close}><form onSubmit={async event=>{event.preventDefault();if(await(deepenId?act('deepen',{id:deepenId}):act('research',{})))done();}}>
+    <p>{deepenId?'Ari akan menyusun jalur pencarian baru untuk putaran ini.':'Ari akan memilih masalah pengguna untuk diteliti.'} Ia membandingkan istilah teknis dan bahasa pengguna sebelum mengusulkan produk.</p>
+    <div className="form-brief"><span>Sumber utama</span><strong>GitHub Issues, Stack Exchange, Ask HN</strong><span>Jika bukti kurang</span><strong>Agent-Reach: postingan publik Reddit dan V2EX</strong><span>Hasil</span><strong>0 hingga 3 kandidat proyek</strong><span>Pelaksana</span><strong>Ari / Product Manager</strong></div>
+    <p className="form-note"><LockKeyhole size={15}/> Tidak ada repo yang dibuat pada tahap riset.</p><div className="actions"><button type="button" className="secondary" onClick={close}>Batal</button><button className="primary" disabled={busy}><Radar size={17}/> Jalankan riset</button></div></form></Modal>;
+}
+function Citation({ item, expanded=false }: {item:Evidence;expanded?:boolean}) {
+  const format=(value:string)=>new Date(value).toLocaleDateString('id-ID',{day:'numeric',month:'short',year:'numeric'});
+  const license=/^CC BY-SA (2\.5|3\.0|4\.0)$/i.exec(item.license??'');
+  return <div className="pm-citation"><a href={item.url} target="_blank" rel="noreferrer"><ExternalLink size={14}/><span>{item.title}</span></a>
+    <small>{item.source==='Changelog'?'Changelog (konteks)':item.source}{item.published&&Number.isFinite(Date.parse(item.published))?` / Terbit ${format(item.published)}`:''} / Diakses {format(item.fetched)}</small>
+    {!!item.searchPhrases?.length&&<small>Dicari dengan: {item.searchPhrases.join('; ')}</small>}
+    {item.excerpt&&<details open={expanded}><summary>Cuplikan sumber</summary><blockquote>{item.excerpt}</blockquote>
+      {item.source==='Stack Overflow'&&<small>{item.attribution?`${item.attribution} / `:''}<a href={license?`https://creativecommons.org/licenses/by-sa/${license[1]}/`:'https://stackoverflow.com/help/licensing'} target="_blank" rel="noreferrer">{item.license || 'Lisensi Stack Overflow'}</a></small>}
+    </details>}</div>;
+}
+function Approval({run,candidate,act,busy,close}:{run:Run;candidate:Candidate;act:Act;busy:boolean;close:()=>void}) {
+  const [kind,setKind]=useState<'new'|'existing'>('new');const [repo,setRepo]=useState('');const [base,setBase]=useState('');
+  return <Modal title="Setujui proyek" code="KEPUTUSAN / REPOSITORI" close={close}><p className="lead">{candidate.title}</p><form onSubmit={async event=>{event.preventDefault();if(await act('decision',{id:run.id,candidateId:candidate.id,action:'approve',target:{kind,repo:repo.trim(),base:kind==='new'?'':base.trim()}}))close();}}>
+    <label className="field">Tujuan<select value={kind} onChange={event=>setKind(event.target.value as typeof kind)}><option value="new">Repo privat baru</option><option value="existing">Repo GitHub yang sudah ada</option></select></label>
+    <label className="field">Pemilik / nama repo<input placeholder="organisasi/nama-proyek" required maxLength={141} value={repo} onChange={event=>setRepo(event.target.value)}/></label>
+    {kind==='existing'&&<label className="field">Base branch (opsional)<input placeholder="Default repo" maxLength={120} value={base} onChange={event=>setBase(event.target.value)}/></label>}
+    <p className="form-note"><LockKeyhole size={15}/>{kind==='new'?'Persetujuan ini mengizinkan pembuatan repo privat dan branch kerja.':'Tim hanya bekerja pada branch fitur terpisah.'} Publikasi PR memerlukan persetujuan berikutnya.</p><div className="actions"><button type="button" className="secondary" onClick={close}>Batal</button><button className="primary" disabled={busy || !repo.includes('/')}><Check size={16}/> Setujui proyek</button></div></form></Modal>;
+}
+export function DecisionDesk({run,act,busy,archived,start}:{run:Run|null;act:Act;busy:boolean;archived:boolean;start:()=>void}) {
+  const [approval,setApproval]=useState<Candidate|null>(null);const [rework,setRework]=useState<Candidate|null>(null);const [confirm,setConfirm]=useState<'stop'|'publish'|null>(null);
+  const [deepening,setDeepening]=useState(false);
+  if(!run) return <div className="empty-view"><div className="empty-mark"><Inbox/></div><h2>Belum ada kandidat proyek</h2><p>Meja keputusan masih kosong.</p><button className="primary" onClick={start}><Radar size={16}/> Mulai riset</button></div>;
+  const member=roles.find(role=>role.id===stageRole[run.stage])!;const canAct=!busy&&!archived;
+  return <div className="decision"><div className="run-meta"><span className="kicker">PUTARAN / {run.id.slice(0,8).toUpperCase()}</span><span className={`tag ${run.status}`}>{statusLabel[run.status]}</span></div><h2>{run.topic}</h2>
+    <div className="run-numbers"><span><b>{run.evidence.length}</b> Bukti</span><span><b>{run.candidates.filter(item=>item.status==='pending').length}</b> Menunggu keputusan</span>{run.target&&<span><b>{run.target.repo}</b> Repo tujuan</span>}</div>
+    {run.status==='running'&&<div className="notice"><LoaderCircle className="spin" size={17}/>{member.person} / {member.name} <strong>{run.stage}</strong></div>}
+    {run.error&&<div className="notice warn" role="status"><CircleAlert size={18}/><span>{run.error}</span></div>}
+    {run.research?.focus&&run.research.focus!==run.topic&&<p className="small-status">Fokus pencarian: {run.research.focus}</p>}
+    {run.status==='closed'&&<div className="empty-inline"><p>{run.research?.summary || (!run.candidates.length?'Tidak ada kandidat dengan dua sumber independen yang mendukung masalah yang sama.':'Putaran ini sudah ditutup.')}</p>{canAct&&!run.target&&run.stage==='ideas'&&<button className="secondary" onClick={()=>setDeepening(true)}><Radar size={15}/> Perdalam pencarian</button>}</div>}
+    {run.candidates.map(item=><article className="candidate" key={item.id}><header><span className="kicker">KANDIDAT {String(run.candidates.indexOf(item)+1).padStart(2,'0')}</span><span className="small-status">{({pending:'Menunggu',approved:'Disetujui',rejected:'Ditolak',rework:'Riset ulang'})[item.status]}</span></header><h3>{item.title}</h3><dl><dt>Pengguna</dt><dd>{item.audience}</dd><dt>Masalah</dt><dd>{item.problem}</dd><dt>Fitur pertama</dt><dd>{item.feature}</dd><dt>Alternatif</dt><dd>{item.alternative}</dd><dt>Risiko</dt><dd>{item.risk}</dd></dl>
+      <div className="pm-sources">{run.evidence.filter(source=>item.evidenceIds.includes(source.id)).map(source=><Citation key={source.id} item={source} expanded/>)}</div>
+      {canAct&&run.status==='decision'&&item.status==='pending'&&<div className="actions"><button className="plain-btn" onClick={()=>void act('decision',{id:run.id,candidateId:item.id,action:'reject'})}>Tolak</button><button className="secondary" onClick={()=>setRework(item)}>Riset ulang</button><button className="primary" onClick={()=>setApproval(item)}>Pilih proyek <ArrowRight size={15}/></button></div>}</article>)}
+    {!!Object.keys(run.artifacts).length&&<details className="fold"><summary>Hasil kerja tim <ChevronDown size={16}/></summary>{roles.filter(role=>run.artifacts[role.id]).map(role=><section key={role.id}><h4>{role.name}</h4><pre>{run.artifacts[role.id]}</pre></section>)}</details>}
+    {run.review&&<section className="review"><h3><FileDiff size={19}/> Tinjauan perubahan</h3><p className="mono">{run.target?.repo} / {run.review.branch} &rarr; {run.review.base}</p><p className="small-status">QA {run.review.passed?'lulus':'gagal'} / {run.review.revision.slice(0,12)}</p><details className="fold" open><summary>Diff <ChevronDown size={16}/></summary><pre>{run.review.diff}</pre></details><details className="fold"><summary>Log pengujian <ChevronDown size={16}/></summary><pre>{run.review.report}</pre></details>{run.status==='review'&&canAct&&<button className="primary" onClick={()=>setConfirm('publish')}><GitPullRequest size={16}/> Tinjau publikasi PR</button>}</section>}
+    {run.pr&&<a className="primary" href={run.pr} target="_blank" rel="noreferrer"><GitPullRequest size={16}/> Buka pull request <ExternalLink size={14}/></a>}
+    {(run.evidence.length>0 || run.notes.length>0)&&<details className="fold"><summary><FileSearch size={16}/> Register bukti ({run.evidence.length}) <ChevronDown size={16}/></summary>{run.notes.map((note,index)=><p key={index}>{note}</p>)}{run.evidence.map(item=><Citation key={item.id} item={item}/>)}</details>}
+    {canAct&&<div className="actions left">{run.status==='blocked'&&run.attempts<3&&<button className="secondary" onClick={()=>void act('retry',{id:run.id})}><RotateCcw size={15}/> Ulangi tahap</button>}{!['closed','cancelled','published'].includes(run.status)&&!(run.status==='running'&&run.stage==='publish')&&<button className="plain-btn" onClick={()=>setConfirm('stop')}><Square size={13}/> Hentikan putaran</button>}</div>}
+    {deepening&&<ResearchForm deepenId={run.id} act={act} busy={busy} close={()=>setDeepening(false)} done={()=>setDeepening(false)}/>}
+    {approval&&<Approval run={run} candidate={approval} act={act} busy={busy} close={()=>setApproval(null)}/>}
+    {rework&&<Modal title="Minta riset lanjutan" code="KEPUTUSAN / REVISI" close={()=>setRework(null)}><p>Ari akan mencari bukti tambahan atau alternatif untuk {rework.title}.</p><button className="primary" disabled={busy} onClick={async()=>{if(await act('decision',{id:run.id,candidateId:rework.id,action:'rework'}))setRework(null);}}>Tugaskan riset ulang</button></Modal>}
+    {confirm&&<Modal title={confirm==='stop'?'Hentikan putaran ini?':'Buka pull request?'} code="KONFIRMASI PEMILIK" close={()=>setConfirm(null)}><p>{confirm==='stop'?'Riwayat dan hasil yang sudah tersimpan tetap tersedia.':`${run.target?.repo} / ${run.review?.branch} ke ${run.review?.base}. Revisi ${run.review?.revision}. Tidak ada merge atau deploy otomatis.`}</p><div className="actions"><button className="secondary" onClick={()=>setConfirm(null)}>Kembali</button><button className="primary" disabled={busy} onClick={async()=>{if(await act(confirm==='stop'?'cancel':'publish',{id:run.id,revision:run.review?.revision}))setConfirm(null);}}>{confirm==='stop'?'Hentikan':'Setujui dan buka PR'}</button></div></Modal>}
+  </div>;
+}

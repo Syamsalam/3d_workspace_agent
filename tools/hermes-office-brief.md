@@ -1,0 +1,18 @@
+# Lantai Studio / commission 02 / concept
+
+You are Hermes, the lead architect AND art director. Start with a blank site. Invent an original interactive miniature workplace for an eight-person software studio in Indonesia. We have no prior design for you to preserve or decorate. Choose the architectural idea, silhouette, footprint, furniture language, lighting, materials and spatial relationships yourself. Make the architecture recognizable even with the colours removed. This is a working architectural model, not an illustration, tiled game board, or generic rectangle of cubicles. The client should recognize your idea at phone size and want to rotate it to see the other side.
+
+The eight permanent occupants are Product Manager/market research, Delivery Lead/Scrum/BA, Product Designer/UX research, Full-stack, Mobile, QA, DevOps and R&D/Data Science. Provide believable working seats, clear circulation, a distinct decision gathering place, and at least three spatially different zones. Arrange seats by collaboration, not two uniform rows. Reserve views into the space: a cutaway pavilion, not a closed roof hiding the people. A warm/cool contrast and one distinctive three-dimensional landmark should carry the identity. No branded artwork. No existing project files, tools, browsing or executable code.
+
+Return ONE compact JSON object. This masterplan is your contract with a second Hermes fabrication pass; coordinates in metres (Y up, floor y=0, plan pairs [x,z], +z front). Overall extent roughly 15-24m wide by 10-17m deep, centered near [0,0]. Use a simple non-self-intersecting floor outline with a distinctive contour. Leave at least 2.65m between seat centers, about 3m between a seat and the meeting center, and enough clearance from edges for desk and occupant. Positive yaw rotates a desk's local +z seated side towards +x. Face the architecture towards the initial orthographic camera. No geometry arrays yet; make consequential design choices now.
+
+Required JSON fields:
+- `title` (2-4 words, Indonesian), `premise` (one Indonesian sentence), `architecture`, `furniture`, `landmark` (concrete fabrication directions, not marketing copy).
+- `palette`: a flat object with exactly `ink,paper,base,floor,frame,surface,upholstery,foliage,glass,accent,secondary,highlight`, each a six-digit #RRGGBB colour. Ink and paper must contrast.
+- `outline`: 6-16 plan vertices, omit repeated closing point. `depth`: slab depth between 0.3 and 0.8m.
+- `zones`: 3-5 objects `{id,name,outline,color}`. Short lowercase ASCII id; Indonesian name; a simple inset plan polygon on the slab; color is a palette key. Zones are actual floor inlays, not captions. They may share edges, not fill space outside the floor.
+- `camera`: `{azimuth,elevation}` in degrees: azimuth measured from +z toward +x, elevation 28-48. `light`: `{from:[x,y,z],sun,sky,bounce}` with a nonvertical direction, positive y, colours as #RRGGBB.
+- `stations`: exactly 8 objects in order `pm,delivery,design,fullstack,mobile,qa,devops,rd`. Each has `{role,zone,at:[x,z],yaw,bench,object,shirt,skin,hair}`. `bench` is a kit id (choose 2-3 DISTINCT desk designs); `object` is an Indonesian name for a recognisable three-dimensional profession-specific instrument; shirt/skin/hair are #RRGGBB. These are real anchors, not annotations. Keep workstation footprints and seats clear of one another.
+- `meeting`: `{name,zone,at:[x,z],yaw,design}`. Include its true spatial role, table shape, seating and sightline in `design`.
+
+Give the fabricator enough direction to build your concept without re-inventing it. Output JSON only.
